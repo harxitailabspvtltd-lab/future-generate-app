@@ -1,0 +1,6 @@
+.next/
+node_modules/
+*.log
+.env*
+pnpm-lock.yaml
+package-lock.json

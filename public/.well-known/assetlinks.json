@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "in.risingkids.educationalacademy.twa",
+    "sha256_cert_fingerprints": ["98:33:1C:C2:60:BF:97:E5:7B:9A:69:81:B2:7D:51:1D:A5:CA:18:28:86:77:57:04:70:73:C9:08:AF:AC:2D:F9"]
+  }
+}]

@@ -1,0 +1,33 @@
+{
+    "id": "/?source=pwa",
+    "name": "F.G.S School App",
+    "short_name": "F.G.S",
+    "description": "Complete School Management System powered by HARXIT TECH",
+    "start_url": "/?source=pwa",
+    "scope": "/",
+    "display": "standalone",
+    "display_override": [
+        "fullscreen",
+        "standalone"
+    ],
+    "orientation": "portrait",
+    "background_color": "#F8FAFC",
+    "theme_color": "#1E3A8A",
+    "prefer_related_applications": false,
+    "categories": [
+        "education",
+        "productivity"
+    ],
+    "icons": [
+        {
+            "src": "/images/logo.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "/images/logo.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}
