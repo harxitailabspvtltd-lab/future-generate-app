@@ -168,7 +168,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     return isAuth;
   },
   resetPassword: async (e) => {
-    const response = await fetch('/api/auth/forgot-password', {
+    const response = await fetch('/api/auth/password-reset/request', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: e })

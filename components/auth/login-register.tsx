@@ -37,7 +37,6 @@ export function PremiumButton({ children, onClick, type = "button", disabled = f
 export default function LoginRegisterPage() {
   const router = useRouter()
   const loginStore = useAuthStore((s) => s.login)
-  const resetPasswordStore = useAuthStore((s) => s.resetPassword)
   const { user, isAuthenticated } = useAuthStore()
 
   const [email, setEmail] = useState("")
@@ -110,24 +109,11 @@ export default function LoginRegisterPage() {
 
   const handleResetPassword = async () => {
     if (!email) {
-      toast.error("Please enter your email address first to reset your password.")
+      router.push("/auth/reset-password")
       return
     }
 
-    setIsLoading(true)
-    try {
-      const success = await resetPasswordStore(email)
-      if (success) {
-        toast.success("Password reset email sent! Check your inbox.")
-      } else {
-        toast.error("Failed to send reset email. Verify your email address.")
-      }
-    } catch (err: any) {
-      console.error("Reset password error:", err)
-      toast.error(err.message || "Failed to send reset email")
-    } finally {
-      setIsLoading(false)
-    }
+    router.push(`/auth/reset-password?email=${encodeURIComponent(email.trim().toLowerCase())}`)
   }
 
   return (
