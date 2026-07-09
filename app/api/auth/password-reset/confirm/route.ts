@@ -1,6 +1,4 @@
 import { NextResponse } from 'next/server'
-import bcrypt from 'bcryptjs'
-import { query } from '@/lib/db'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { consumePasswordResetToken, normalizeEmail } from '@/lib/password-reset-otp'
 
@@ -41,13 +39,6 @@ export async function POST(req: Request) {
     if (authError) {
       console.error('Supabase password update error:', authError)
       return NextResponse.json({ error: authError.message }, { status: 500 })
-    }
-
-    try {
-      const hashedPassword = await bcrypt.hash(password, 10)
-      await query(`UPDATE users SET password = $1 WHERE lower(email) = $2`, [hashedPassword, email])
-    } catch (syncError) {
-      console.warn('Legacy users password sync skipped:', syncError)
     }
 
     return NextResponse.json({ message: 'Password updated successfully.' })
