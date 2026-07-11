@@ -1327,7 +1327,18 @@ export const useParentStatsStore = create<any>((set, get) => ({
       const submittedHomework = new Set((hs.data || []).filter((s: any) => s.status === 'Checked' || s.status === 'Submitted').map((s: any) => s.homework_id));
       const activeHomework = (h.data || []).filter((hw: any) => !submittedHomework.has(hw.id)).length;
       const latestAssessment = ar.data;
-      const latestAssessmentMax = Number(latestAssessment?.assessment?.max_marks || 0);
+      // Safely extract assessment.max_marks (could be object or array)
+      const assoc = latestAssessment?.assessment;
+      let assessmentObj: { max_marks: any; date: any } | null = null;
+      if (Array.isArray(assoc)) {
+        assessmentObj = assoc[0];
+      } else if (assoc && typeof assoc === "object") {
+        assessmentObj = assoc;
+      }
+      const rawMax = assessmentObj?.max_marks ?? 0;
+      const parsedMax = Number(rawMax);
+      const latestAssessmentMax = Number.isFinite(parsedMax) ? parsedMax : 0;
+
       const latestAssessmentPct = latestAssessmentMax > 0 ? Math.round((Number(latestAssessment?.marks_obtained || 0) / latestAssessmentMax) * 100) : null;
       const lastResult = r.data
         ? (r.data.percentage ? `${r.data.percentage}%` : (r.data.gpa || r.data.cgpa || 'N/A'))

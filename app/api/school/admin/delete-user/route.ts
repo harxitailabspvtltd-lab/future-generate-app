@@ -78,6 +78,16 @@ export async function POST(req: Request) {
             }
             profileId = studentData.profile_id;
 
+            if (typeof profileId !== "string" || profileId.trim() === "") {
+                return NextResponse.json(
+                    {
+                        success: false,
+                        error: "Valid profile ID is required to delete this student.",
+                    },
+                    { status: 400 }
+                );
+            }
+
             await Promise.allSettled([
                 deleteWhere('student_history', 'student_id', id),
                 deleteWhere('student_documents', 'student_id', id),
@@ -130,6 +140,16 @@ export async function POST(req: Request) {
 
             if (profileFetchError || !profile) {
                 return NextResponse.json({ error: 'Profile not found' }, { status: 404 })
+            }
+
+            if (typeof profileId !== "string" || profileId.trim() === "") {
+                return NextResponse.json(
+                    {
+                        success: false,
+                        error: "Valid profile ID is required to delete this user."
+                    },
+                    { status: 400 }
+                );
             }
 
             await Promise.allSettled([
