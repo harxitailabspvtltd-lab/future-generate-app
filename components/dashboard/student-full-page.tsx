@@ -2,13 +2,14 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
-import { ArrowLeft, ArrowUpCircle, Edit, Loader2, LogOut, RefreshCw, UserRound } from "lucide-react"
+import { ArrowLeft, ArrowUpCircle, CreditCard, Edit, Loader2, LogOut, Printer, RefreshCw, UserRound } from "lucide-react"
 import { toast } from "sonner"
 import DashboardLayout from "@/components/dashboard/dashboard-layout"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { useAuthStore, useClassStore, useSessionStore, useStudentStore } from "@/lib/store"
+import { useAuthStore, useClassStore, useSchoolDetailsStore, useSessionStore, useStudentStore } from "@/lib/store"
 import { supabase } from "@/lib/supabase"
+import { StudentIdCard } from "@/components/dashboard/student-id-card"
 
 type Role = "principal" | "teacher"
 type Action = "view" | "edit" | "promote" | "transfer"
@@ -41,6 +42,7 @@ export default function StudentFullPage({ role, action }: { role: Role; action: 
   const { user } = useAuthStore()
   const { classes, fetchClasses, fetchClassByTeacher } = useClassStore()
   const { activeSession, fetchActiveSession } = useSessionStore()
+  const { details: school, fetchDetails: fetchSchool } = useSchoolDetailsStore()
   const { promoteStudent, transferStudent } = useStudentStore()
   const [student, setStudent] = useState<any>(null)
   const [form, setForm] = useState<any>({})
@@ -49,6 +51,7 @@ export default function StudentFullPage({ role, action }: { role: Role; action: 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
+  const [principalSignature, setPrincipalSignature] = useState<string | null>(null)
 
   const basePath = role === "principal" ? "/principal/students" : "/teacher/my-class"
 
@@ -79,8 +82,11 @@ export default function StudentFullPage({ role, action }: { role: Role; action: 
     const classesRequest = role === "teacher" && user.id
       ? fetchClassByTeacher(user.schoolId, user.id)
       : fetchClasses(user.schoolId)
-    void Promise.all([loadStudent(), classesRequest, fetchActiveSession(user.schoolId)])
-  }, [user?.schoolId, user?.id, role, loadStudent, fetchClasses, fetchClassByTeacher, fetchActiveSession])
+    const signatureRequest = supabase.from("profiles").select("signature").eq("school_id", user.schoolId).eq("role", "principal").maybeSingle()
+    void Promise.all([loadStudent(), classesRequest, fetchActiveSession(user.schoolId), fetchSchool(user.schoolId), signatureRequest]).then(([, , , , signatureResult]) => {
+      setPrincipalSignature(signatureResult.data?.signature || null)
+    })
+  }, [user?.schoolId, user?.id, role, loadStudent, fetchClasses, fetchClassByTeacher, fetchActiveSession, fetchSchool])
 
   const go = (nextAction: Action) => {
     const suffix = nextAction === "view" ? "" : `/${nextAction}`
@@ -169,9 +175,14 @@ export default function StudentFullPage({ role, action }: { role: Role; action: 
             </Card>
 
             {action === "view" && (
-              <Card><CardHeader><CardTitle>Student information</CardTitle></CardHeader><CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {[["Admission number", student.admission_number], ["Gender", student.gender], ["Date of birth", student.dob], ["Father's name", student.father_name], ["Mother's name", student.mother_name], ["Guardian phone", student.guardian_phone || student.parent_phone], ["Blood group", student.blood_group], ["Admission date", student.admission_date], ["Address", student.address]].map(([label, value]) => <div key={label} className="rounded-xl border bg-secondary/20 p-4"><p className="text-xs font-bold uppercase text-muted-foreground">{label}</p><p className="mt-1 font-medium">{value || "Not provided"}</p></div>)}
-              </CardContent></Card>
+              <>
+                <Card><CardHeader><CardTitle>Student information</CardTitle></CardHeader><CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {[["Admission number", student.admission_number], ["Gender", student.gender], ["Date of birth", student.dob], ["Father's name", student.father_name], ["Mother's name", student.mother_name], ["Guardian phone", student.guardian_phone || student.parent_phone], ["Blood group", student.blood_group], ["Admission date", student.admission_date], ["Address", student.address]].map(([label, value]) => <div key={label} className="rounded-xl border bg-secondary/20 p-4"><p className="text-xs font-bold uppercase text-muted-foreground">{label}</p><p className="mt-1 font-medium">{value || "Not provided"}</p></div>)}
+                </CardContent></Card>
+                <Card className="student-view-id-card"><CardHeader className="flex flex-row items-center justify-between"><CardTitle className="flex items-center gap-2"><CreditCard size={18} /> Student ID Card</CardTitle><Button onClick={() => window.print()}><Printer size={16} /> Print / Download</Button></CardHeader><CardContent className="overflow-x-auto rounded-b-xl bg-slate-100 p-6"><div className="flex min-w-[3.5in] justify-center"><StudentIdCard student={student} schoolName={school?.name || user?.schoolName} principalSignature={principalSignature} /></div></CardContent></Card>
+                <div className="hidden student-view-id-card-print"><StudentIdCard student={student} schoolName={school?.name || user?.schoolName} principalSignature={principalSignature} printable /></div>
+                <style>{`@media print { body * { visibility: hidden !important; } .student-view-id-card-print, .student-view-id-card-print * { visibility: visible !important; } .student-view-id-card-print { display: flex !important; position: fixed; inset: 0; align-items: center; justify-content: center; background: white; z-index: 999999; } @page { size: A4 portrait; margin: 0; } }`}</style>
+              </>
             )}
 
             {action === "edit" && (

@@ -35,6 +35,7 @@ const roleNavGroups: Record<string, NavGroup[]> = {
         { label: "Teachers", href: "/principal/teachers", icon: <Users size={18} /> },
         { label: "Staff Attendance", href: "/principal/attendance/teachers", icon: <ClipboardCheck size={18} /> },
         { label: "Students", href: "/principal/students", icon: <GraduationCap size={18} /> },
+        { label: "Student ID Cards", href: "/principal/id-cards", icon: <CreditCard size={18} /> },
         { label: "Preserved Students", href: "/principal/preserved-students", icon: <Archive size={18} /> },
         { label: "Time Table", href: "/principal/timetable", icon: <Calendar size={18} /> },
         { label: "Attendance", href: "/principal/attendance", icon: <ClipboardCheck size={18} /> },

@@ -988,6 +988,7 @@ export default function StudentsPage() {
           </div>
         )}
 
+
         <style dangerouslySetInnerHTML={{ __html: `
           @media print {
             body {
