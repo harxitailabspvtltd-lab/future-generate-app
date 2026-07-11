@@ -3,16 +3,18 @@
 import { useState, useEffect } from "react"
 import DashboardLayout from "@/components/dashboard/dashboard-layout"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Users, GraduationCap, Search, Filter, Plus, Loader2, X, ArrowUpRight } from "lucide-react"
+import { Users, Search, Plus, Loader2, X, ArrowUpRight, Eye, Edit, LogOut } from "lucide-react"
 import { useAuthStore, useClassStore, useStudentStore, useSessionStore } from "@/lib/store"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { StudentAdmissionForm } from "@/components/dashboard/student-admission-form"
 import { toast } from "sonner"
+import { useRouter } from "next/navigation"
 
 export default function MyClassPage() {
+  const router = useRouter()
   const { user } = useAuthStore()
-  const { classes, fetchClasses, fetchClassByTeacher, isLoading: isClassLoading } = useClassStore()
+  const { classes, fetchClassByTeacher, isLoading: isClassLoading } = useClassStore()
   const { students, fetchStudents, promoteStudent, isLoading: isStudentLoading, subscribe: subscribeStudents } = useStudentStore()
   const { activeSession, fetchActiveSession } = useSessionStore()
   
@@ -28,10 +30,9 @@ export default function MyClassPage() {
   useEffect(() => {
     if (user?.schoolId && user?.id) {
       fetchClassByTeacher(user.schoolId, user.id)
-      fetchClasses(user.schoolId)
       fetchActiveSession(user.schoolId)
     }
-  }, [user, fetchClassByTeacher, fetchClasses, fetchActiveSession])
+  }, [user, fetchClassByTeacher, fetchActiveSession])
 
   useEffect(() => {
     if (user?.schoolId && classes.length > 0) {
@@ -156,16 +157,16 @@ export default function MyClassPage() {
                               <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase">
                                 Active
                               </span>
+                              <button onClick={() => router.push(`/teacher/my-class/${s.id}`)} className="p-1.5 rounded-md hover:bg-secondary text-muted-foreground transition-colors" title="View Student"><Eye size={14} /></button>
+                              <button onClick={() => router.push(`/teacher/my-class/${s.id}/edit`)} className="p-1.5 rounded-md hover:bg-blue-100 text-blue-600 transition-colors" title="Edit Student"><Edit size={14} /></button>
                               <button 
-                                onClick={() => {
-                                  setSelectedStudentId(s.id);
-                                  setShowPromoteModal(true);
-                                }}
+                                onClick={() => router.push(`/teacher/my-class/${s.id}/promote`)}
                                 className="p-1.5 rounded-md hover:bg-emerald-100 text-emerald-600 transition-colors"
                                 title="Promote Student"
                               >
                                 <ArrowUpRight size={14} />
                               </button>
+                              <button onClick={() => router.push(`/teacher/my-class/${s.id}/transfer`)} className="p-1.5 rounded-md hover:bg-amber-100 text-amber-600 transition-colors" title="Transfer Student"><LogOut size={14} /></button>
                             </div>
                           </td>
                         </tr>

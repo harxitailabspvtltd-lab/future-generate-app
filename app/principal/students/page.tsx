@@ -468,8 +468,7 @@ export default function StudentsPage() {
                           <div className="flex items-center justify-center gap-1">
                             <button
                               onClick={() => {
-                                setSelectedStudentId(student.id);
-                                setShowPromoteModal(true);
+                                router.push(`/principal/students/${student.id}/promote`);
                               }}
                               className="p-1.5 rounded-md hover:bg-emerald-100 text-emerald-600 transition-colors"
                               title="Promote Student"
@@ -477,14 +476,14 @@ export default function StudentsPage() {
                               <ArrowUpRight size={15} />
                             </button>
                             <button
-                              onClick={() => openEditStudent(student)}
+                              onClick={() => router.push(`/principal/students/${student.id}/edit`)}
                               className="p-1.5 rounded-md hover:bg-blue-100 text-blue-600 transition-colors"
                               title="Edit Student"
                             >
                               <Edit size={15} />
                             </button>
                             <button
-                              onClick={() => handleSelectStudent(student)}
+                              onClick={() => router.push(`/principal/students/${student.id}`)}
                               className="p-1.5 rounded-md hover:bg-secondary text-muted-foreground hover:text-primary transition-colors">
                               <Eye size={15} />
                             </button>
